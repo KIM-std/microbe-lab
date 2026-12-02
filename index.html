@@ -117,6 +117,7 @@ h1,h2{text-align:center;margin-top:0}
       <button id="btn-1x" class="active" onclick="setSpeed(1)">1x</button>
       <button id="btn-2x" onclick="setSpeed(2)">2x</button>
       <button id="btn-4x" onclick="setSpeed(4)">4x</button>
+      <button id="exit-btn" style="background:#c0392b;margin-left:14px" onclick="exitGame()">✖ Exit</button>
     </div>
   </div>
   <div id="warning-banner">⚠️ WARNING!!! INTENSE UV RADIATION! CLOSE THE SUNBLIND! (<span id="warn-timer">10</span>s)<div style="font-size:11px;font-weight:600;margin-top:3px">Game speed is temporarily locked at 1x; your previous speed will be restored after the event.</div></div>
@@ -172,7 +173,7 @@ let state={type:'',temp:25,heatTimer:0,stats:{cold:0,hot:0,dry:0,wet:0},uvExposu
 // unshielded UV event. These are game-balance parameters, not measured survival rates.
 const microbes={
   bacteria:{name:'E. coli (Bacteria)',icon:'🦠',baseRate:1.135,bgClass:'bg-bacteria',habitat:'Habitat: Nutrient Agar Medium (37°C, neutral pH)',initAw:0.95,optMin:0.88,optMax:0.98,uvRetention:0.20,temp:{start:37,min:8,optLo:35,optHi:40,max:46,lethal:50,drift:0.15,target:22,step:2}},
-  fungi:{name:'Penicillium (Fungi)',icon:'🍄',baseRate:1.105,bgClass:'bg-fungi',habitat:'Habitat: Humid Organic Substrate (25°C, aerobic)',initAw:0.88,optMin:0.80,optMax:0.95,uvRetention:0.30,temp:{start:25,min:5,optLo:24,optHi:26,max:35,lethal:45,drift:0.15,target:33,step:1}},
+  fungi:{name:'Penicillium (Fungi)',icon:'🍄',baseRate:1.105,bgClass:'bg-fungi',habitat:'Habitat: Humid Organic Substrate (25°C, pH 5.0–6.5, aerobic)',initAw:0.88,optMin:0.80,optMax:0.95,uvRetention:0.30,temp:{start:25,min:5,optLo:24,optHi:26,max:35,lethal:45,drift:0.15,target:33,step:1}},
   archaea:{name:'S. solfataricus (Archaea)',icon:'🌋',baseRate:1.09,bgClass:'bg-archaea',habitat:'Habitat: Volcanic Hot Spring (80°C, pH 2.5)',initAw:0.92,optMin:0.85,optMax:0.98,uvRetention:0.70,temp:{start:80,min:60,optLo:75,optHi:85,max:90,lethal:95,drift:0.4,target:62,step:5}}
 };
 
@@ -208,6 +209,17 @@ function toggleBlind(){
   state.blindDown=true;
   blind.classList.add('down');
   blind.innerText='▲ Open Blind';
+}
+
+function exitGame(){
+  const b=$('exit-btn');
+  if(!state.exitArmed){
+    state.exitArmed=true;b.innerText='Click again to exit';
+    setTimeout(()=>{state.exitArmed=false;b.innerText='✖ Exit'},3000);
+    return;
+  }
+  clearInterval(state.loopId);
+  location.reload();
 }
 
 function useSpray(){
